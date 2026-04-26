@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skinly_project/core/resources/ColorsManager.dart';
@@ -20,11 +19,7 @@ class LoginOrRegister extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-
-                Image.asset(
-                  AssetsManager.logo,
-                  height: 293.h,
-                ),
+                Image.asset(AssetsManager.logo, height: 293.h),
 
                 const Text(
                   "Let's get started!",
@@ -53,10 +48,7 @@ class LoginOrRegister extends StatelessWidget {
                 // ── Login Button ───────────────────────
                 ElevatedButton(
                   onPressed: () {
-                    Navigator.pushReplacementNamed(
-                      context,
-                      RoutesManager.LoginScreen,
-                    );
+                    Navigator.pushNamed(context, RoutesManager.LoginScreen);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ColorsManager.greenColor,
@@ -67,8 +59,10 @@ class LoginOrRegister extends StatelessWidget {
                   ),
                   child: const Text(
                     'Login',
-                    style: TextStyle(fontSize: 16,
-                      color: ColorsManager.whiteColor,),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: ColorsManager.whiteColor,
+                    ),
                   ),
                 ),
 
@@ -77,10 +71,7 @@ class LoginOrRegister extends StatelessWidget {
                 // ── Sign Up Button ─────────────────────
                 OutlinedButton(
                   onPressed: () {
-                    Navigator.pushReplacementNamed(
-                      context,
-                      RoutesManager.LoginScreen,
-                    );
+                    Navigator.pushNamed(context, RoutesManager.RegisterScreen);
                   },
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 55),

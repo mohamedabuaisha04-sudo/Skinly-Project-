@@ -12,7 +12,7 @@ class CustomField extends StatefulWidget {
   final int maxLines;
 
   const CustomField({
-    Key? key,
+    super.key,
     this.maxLines = 1,
     required this.keyboard,
     required this.hint,
@@ -20,7 +20,7 @@ class CustomField extends StatefulWidget {
     required this.controller,
     this.isPassword = false,
     required this.validation,
-  }) : super(key: key);
+  });
 
   @override
   State<CustomField> createState() => _CustomFieldState();
@@ -32,10 +32,7 @@ class _CustomFieldState extends State<CustomField> {
   OutlineInputBorder _border(Color color) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: BorderSide(
-        color: color,
-        width: 1.5,
-      ),
+      borderSide: BorderSide(color: color, width: 1.5),
     );
   }
 
@@ -49,10 +46,7 @@ class _CustomFieldState extends State<CustomField> {
       obscureText: widget.isPassword ? isHidden : false,
       obscuringCharacter: '*',
       cursorColor: ColorsManager.textFieldFocusedColor,
-      style: const TextStyle(
-        color: ColorsManager.textFieldColor,
-        fontSize: 16,
-      ),
+      style: const TextStyle(color: ColorsManager.textFieldColor, fontSize: 16),
       decoration: InputDecoration(
         hintText: widget.hint,
         hintStyle: const TextStyle(
@@ -66,35 +60,37 @@ class _CustomFieldState extends State<CustomField> {
 
         suffixIcon: widget.isPassword
             ? IconButton(
-          onPressed: () {
-            setState(() {
-              isHidden = !isHidden;
-            });
-          },
-          icon: Icon(
-            isHidden ? Icons.visibility_off : Icons.visibility,
-            color: ColorsManager.textFieldColor,
-          ),
-        )
+                onPressed: () {
+                  setState(() {
+                    isHidden = !isHidden;
+                  });
+                },
+                icon: Icon(
+                  isHidden ? Icons.visibility_off : Icons.visibility,
+                  color: ColorsManager.textFieldColor,
+                ),
+              )
             : null,
 
-        prefixIconConstraints:
-        const BoxConstraints(maxWidth: 60, maxHeight: 60),
+        prefixIconConstraints: const BoxConstraints(
+          maxWidth: 60,
+          maxHeight: 60,
+        ),
 
         prefixIcon: widget.prefix == null
             ? null
             : Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SvgPicture.asset(
-            widget.prefix!,
-            height: 22,
-            width: 22,
-            colorFilter: const ColorFilter.mode(
-              ColorsManager.textFieldColor,
-              BlendMode.srcIn,
-            ),
-          ),
-        ),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SvgPicture.asset(
+                  widget.prefix!,
+                  height: 22,
+                  width: 22,
+                  colorFilter: const ColorFilter.mode(
+                    ColorsManager.textFieldColor,
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ),
       ),
     );
   }

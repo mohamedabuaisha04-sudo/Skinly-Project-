@@ -8,6 +8,8 @@ import '../../core/resources/RoutesManager.dart';
 import '../widget/onboarding_widget.dart';
 
 class OnboardingScreen extends StatefulWidget {
+  const OnboardingScreen({super.key});
+
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
@@ -18,10 +20,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final List<onboarding> onboards = [
-      onboarding(title: StringsManager.title1, image: AssetsManager.screen1),
-      onboarding(title: StringsManager.title2, image: AssetsManager.screen2),
-      onboarding(title: StringsManager.title3, image: AssetsManager.screen3),
+    final List<Onboarding> onboards = [
+      Onboarding(title: StringsManager.title1, image: AssetsManager.screen1),
+      Onboarding(title: StringsManager.title2, image: AssetsManager.screen2),
+      Onboarding(title: StringsManager.title3, image: AssetsManager.screen3),
     ];
 
     return Scaffold(
@@ -29,7 +31,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: SafeArea(
         child: Stack(
           children: [
-
             PageView.builder(
               controller: pagecontroller,
               itemCount: onboards.length,

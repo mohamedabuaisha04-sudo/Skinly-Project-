@@ -37,6 +37,10 @@ dependencies:
   flutter_native_splash: ^2.4.7
   flutter_screenutil: ^5.9.3
   flutter_svg: ^2.2.3
+  http: ^1.2.2
+  file_picker: ^8.1.7
+  image_picker: ^1.1.2
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:

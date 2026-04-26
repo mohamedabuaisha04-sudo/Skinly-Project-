@@ -20,18 +20,21 @@ class RoleCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-
-        margin: EdgeInsetsGeometry.only(right: 19.67.w,left: 19.67.w,bottom: 16.h),
-        padding:  EdgeInsets.all(20),
+        margin: EdgeInsetsGeometry.only(
+          right: 19.67.w,
+          left: 19.67.w,
+          bottom: 16.h,
+        ),
+        padding: EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 10,
               offset: const Offset(0, 5),
-            )
+            ),
           ],
         ),
         child: Column(
@@ -44,18 +47,13 @@ class RoleCard extends StatelessWidget {
             const SizedBox(height: 15),
             Text(
               title,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.grey,
-              ),
+              style: const TextStyle(color: Colors.grey),
             ),
           ],
         ),

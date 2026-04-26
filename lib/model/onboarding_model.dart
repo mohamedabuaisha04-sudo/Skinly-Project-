@@ -1,10 +1,6 @@
-class onboarding {
+class Onboarding {
   String image;
   String title;
 
-
-  onboarding({
-    required this.title,
-    required this.image,
-   });
+  Onboarding({required this.title, required this.image});
 }

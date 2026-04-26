@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:skinly_project/core/resources/AssetsManager.dart';
+
+import '../../auth/services/auth_repository.dart';
 import '../../core/resources/ColorsManager.dart';
+import '../../core/resources/RoutesManager.dart';
 import '../../core/reusable_componets/CustomTextField.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -17,6 +19,54 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController passwordController = TextEditingController();
 
   final _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
+
+  bool _isValidEmail(String value) {
+    return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value);
+  }
+
+  void _goBack() {
+    if (Navigator.of(context).canPop()) {
+      Navigator.pop(context);
+      return;
+    }
+
+    Navigator.pushReplacementNamed(context, RoutesManager.LoginOrRegister);
+  }
+
+  Future<void> _login() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+
+    try {
+      await AuthRepository.instance.login(
+        email: emailController.text,
+        password: passwordController.text,
+      );
+
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        RoutesManager.HomeScreen,
+        (route) => false,
+      );
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Something went wrong. Please try again.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -39,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
             color: Colors.black87,
             size: 20,
           ),
-          onPressed: () {},
+          onPressed: _goBack,
         ),
         centerTitle: true,
         title: const Text(
@@ -70,6 +120,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (value == null || value.isEmpty) {
                       return 'Email cannot be empty';
                     }
+                    if (!_isValidEmail(value.trim())) {
+                      return 'Enter a valid email';
+                    }
                     return null;
                   },
                   prefix: AssetsManager.sms, // عدلي المسار لو عندك
@@ -87,6 +140,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (value == null || value.isEmpty) {
                       return 'Password cannot be empty';
                     }
+                    if (value.length < 6) {
+                      return 'Password must be at least 6 characters';
+                    }
                     return null;
                   },
                   prefix: AssetsManager.lock, // عدلي المسار لو عندك
@@ -98,7 +154,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Forgot password is not implemented yet.',
+                          ),
+                        ),
+                      );
+                    },
                     style: TextButton.styleFrom(
                       foregroundColor: const Color(0xFF2A9D8F),
                       padding: EdgeInsets.zero,
@@ -107,7 +171,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     child: const Text(
                       'Forgot Password?',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
@@ -116,7 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 // ── Login Button ──────────────────────
                 ElevatedButton(
-                  onPressed: () {},
+                  onPressed: _isLoading ? null : _login,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ColorsManager.greenColor,
                     minimumSize: const Size(double.infinity, 55),
@@ -124,11 +191,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text(
-                    'Login',
-                    style: TextStyle(fontSize: 16,
-                      color: ColorsManager.whiteColor,),
-                  ),
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
+                          ),
+                        )
+                      : const Text(
+                          'Login',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: ColorsManager.whiteColor,
+                          ),
+                        ),
                 ),
 
                 const SizedBox(height: 24),
@@ -139,10 +219,18 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     Text(
                       "Don't have an account? ",
-                      style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey.shade600,
+                      ),
                     ),
                     GestureDetector(
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context,
+                          RoutesManager.RegisterScreen,
+                        );
+                      },
                       child: const Text(
                         'Sign Up',
                         style: TextStyle(
@@ -183,8 +271,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 32),
 
                 // ── Google Sign-In Button ─────────────
-
-
                 const SizedBox(height: 24),
               ],
             ),
