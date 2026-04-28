@@ -5,6 +5,7 @@ import 'package:skinly_project/core/resources/AssetsManager.dart';
 import 'package:skinly_project/core/resources/ColorsManager.dart';
 
 import '../../core/resources/RoutesManager.dart';
+import '../../l10n/app_localizations.dart';
 import '../widget/RoleCard.dart';
 
 class PatientDoctor extends StatelessWidget {
@@ -12,16 +13,18 @@ class PatientDoctor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [ColorsManager.greenColor,
-              ColorsManager.green],
+            colors: Theme.of(context).brightness == Brightness.dark
+                ? [const Color(0xFF121212), const Color(0xFF1E1E1E)]
+                : [ColorsManager.greenColor, ColorsManager.green],
           ),
         ),
         child: Column(
@@ -45,8 +48,8 @@ class PatientDoctor extends StatelessWidget {
             ),
             SizedBox(height: 16.h,),
             Text(
-              "Choose your account type",
-              style: TextStyle(
+              l10n.t('choose_account_type'),
+              style: const TextStyle(
                 fontSize: 16,
                 color: ColorsManager.whiteColor,
               ),
@@ -54,8 +57,8 @@ class PatientDoctor extends StatelessWidget {
 
             const SizedBox(height: 40),
             RoleCard(
-              title: "I'm a Patient",
-              subtitle: "Scan your skin, get diagnosis and recommendations",
+              title: l10n.t('im_patient'),
+              subtitle: l10n.t('patient_desc'),
               icon: SvgPicture.asset(
                 AssetsManager.icon,
                 height: 30,
@@ -71,8 +74,8 @@ class PatientDoctor extends StatelessWidget {
 
             /// Doctor Card
             RoleCard(
-              title: "I'm a Doctor",
-              subtitle: "Check all customers, review their history and generate reports",
+              title: l10n.t('im_doctor'),
+              subtitle: l10n.t('doctor_desc'),
               icon: SvgPicture.asset(
                 AssetsManager.icon2,
                 height: 30,
@@ -88,8 +91,8 @@ class PatientDoctor extends StatelessWidget {
 
             SizedBox(height: 48.h,),
             Text(
-              "Professional skin analysis powered by AI",
-              style: TextStyle(
+              l10n.t('ai_powered'),
+              style: const TextStyle(
                 fontSize: 16,
                 color: ColorsManager.whiteColor,
               ),

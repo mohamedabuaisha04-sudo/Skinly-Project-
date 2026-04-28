@@ -5,6 +5,7 @@ import '../../auth/services/auth_repository.dart';
 import '../../core/resources/ColorsManager.dart';
 import '../../core/resources/RoutesManager.dart';
 import '../../core/reusable_componets/CustomTextField.dart';
+import '../../l10n/app_localizations.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -59,8 +60,8 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Something went wrong. Please try again.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).t('something_went_wrong')),
         ),
       );
     } finally {
@@ -77,25 +78,26 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new,
-            color: Colors.black87,
+            color: ColorsManager.grayColor,
             size: 20,
           ),
           onPressed: _goBack,
         ),
         centerTitle: true,
-        title: const Text(
-          'Login',
+        title: Text(
+          l10n.t('login'),
           style: TextStyle(
-            color: Colors.black87,
+            color: Theme.of(context).textTheme.titleLarge?.color ?? Colors.black87,
             fontSize: 22,
             fontWeight: FontWeight.w600,
           ),
@@ -113,15 +115,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 // ── Email Field ────────────────────────
                 CustomField(
-                  hint: 'Enter your email',
+                  hint: l10n.t('enter_email'),
                   keyboard: TextInputType.emailAddress,
                   controller: emailController,
                   validation: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Email cannot be empty';
+                      return l10n.t('email_empty');
                     }
                     if (!_isValidEmail(value.trim())) {
-                      return 'Enter a valid email';
+                      return l10n.t('valid_email');
                     }
                     return null;
                   },
@@ -132,16 +134,16 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 // ── Password Field ─────────────────────
                 CustomField(
-                  hint: 'Enter your password',
+                  hint: l10n.t('enter_password'),
                   keyboard: TextInputType.text,
                   controller: passwordController,
                   isPassword: true,
                   validation: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Password cannot be empty';
+                      return l10n.t('password_empty');
                     }
                     if (value.length < 6) {
-                      return 'Password must be at least 6 characters';
+                      return l10n.t('password_length');
                     }
                     return null;
                   },
@@ -155,12 +157,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Forgot password is not implemented yet.',
-                          ),
-                        ),
+                      Navigator.pushNamed(
+                        context,
+                        RoutesManager.ForgotPasswordScreen,
+                        arguments: emailController.text.trim(),
                       );
                     },
                     style: TextButton.styleFrom(
@@ -169,9 +169,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       minimumSize: const Size(0, 36),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text(
-                      'Forgot Password?',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.t('forgot_password'),
+                      style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
@@ -202,9 +202,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         )
-                      : const Text(
-                          'Login',
-                          style: TextStyle(
+                      : Text(
+                          l10n.t('login'),
+                          style: const TextStyle(
                             fontSize: 16,
                             color: ColorsManager.whiteColor,
                           ),
@@ -218,10 +218,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      "Don't have an account? ",
+                      l10n.t('dont_have_account'),
                       style: TextStyle(
                         fontSize: 14,
-                        color: Colors.grey.shade600,
+                        color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.grey.shade600,
                       ),
                     ),
                     GestureDetector(
@@ -231,9 +231,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           RoutesManager.RegisterScreen,
                         );
                       },
-                      child: const Text(
-                        'Sign Up',
-                        style: TextStyle(
+                      child: Text(
+                        l10n.t('sign_up'),
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: Color(0xFF2A9D8F),
@@ -254,7 +254,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
-                        'OR',
+                        l10n.t('or'),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,

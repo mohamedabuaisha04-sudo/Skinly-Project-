@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 
 import '../../core/config/app_env.dart';
 import '../../core/resources/ColorsManager.dart';
+import '../../l10n/app_localizations.dart';
 
 class ChatBotScreen extends StatefulWidget {
   const ChatBotScreen({super.key});
@@ -37,11 +38,11 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
     setState(() {
       _chatStarted = true;
       _messages.add(
-        const _ChatMessage(
-          text:
-              'Welcome to Skinly. Tell us about your skin issue and symptoms, and we will guide you through the next steps.',
+        _ChatMessage(
+          text: AppLocalizations.of(context).t('chat_welcome'),
           isBot: true,
           timeLabel: '02:10 PM',
+          source: 'system',
         ),
       );
     });
@@ -156,17 +157,18 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
 
     setState(() {
       _messages.add(
-        _ChatMessage(
-          text: prompt,
-          isBot: false,
-          timeLabel: 'Now',
-          attachmentName: attachment?.name,
-          attachmentType: attachment == null
-              ? null
-              : attachment.isImage
-              ? 'photo'
-              : 'file',
-        ),
+          _ChatMessage(
+            text: prompt,
+            isBot: false,
+            timeLabel: 'Now',
+            attachmentName: attachment?.name,
+            attachmentType: attachment == null
+                ? null
+                : attachment.isImage
+                    ? 'photo'
+                    : 'file',
+            source: 'user',
+          ),
       );
       _messageController.clear();
       _showUploadArea = false;
@@ -211,13 +213,14 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
 
       final decoded = jsonDecode(response.body) as Map<String, dynamic>;
       final reply = decoded['reply']?.toString().trim();
+      final source = decoded['source']?.toString() ?? 'unknown';
 
       if (reply == null || reply.isEmpty) {
         throw Exception('The assistant returned an empty response.');
       }
 
       setState(() {
-        _messages.add(_ChatMessage(text: reply, isBot: true, timeLabel: 'Now'));
+        _messages.add(_ChatMessage(text: reply, isBot: true, timeLabel: 'Now', source: source));
       });
     } catch (error) {
       if (!mounted) return;
@@ -231,6 +234,7 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
             text: cleanMessage,
             isBot: true,
             timeLabel: 'Now',
+            source: 'fallback',
           ),
         );
       });
@@ -246,28 +250,29 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
   Future<void> _openAttachMenu() async {
     final selected = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).cardColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (context) {
+        final l10n = AppLocalizations.of(context);
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
-                title: const Text('Upload Photo'),
+                title: Text(l10n.t('upload_photo')),
                 onTap: () => Navigator.pop(context, 'photo'),
               ),
               ListTile(
                 leading: const Icon(Icons.document_scanner_outlined),
-                title: const Text('Scan with Camera'),
+                title: Text(l10n.t('scan_camera')),
                 onTap: () => Navigator.pop(context, 'scan'),
               ),
               ListTile(
                 leading: const Icon(Icons.insert_drive_file_outlined),
-                title: const Text('Upload File'),
+                title: Text(l10n.t('upload_file')),
                 onTap: () => Navigator.pop(context, 'file'),
               ),
             ],
@@ -289,20 +294,21 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Chat Bot'),
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        title: Text(l10n.t('action.chat')),
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+        surfaceTintColor: Theme.of(context).appBarTheme.backgroundColor,
       ),
       body: Padding(
         padding: const EdgeInsets.all(14),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE8EDF4)),
+            border: Border.all(color: Theme.of(context).dividerColor),
           ),
           child: Column(
             children: [
@@ -355,8 +361,8 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
                         controller: _messageController,
                         enabled: !_isSending,
                         onSubmitted: (_) => _sendMessage(),
-                        decoration: const InputDecoration(
-                          hintText: 'Write a message',
+                        decoration: InputDecoration(
+                          hintText: l10n.t('write_message'),
                           border: InputBorder.none,
                           isDense: true,
                         ),
@@ -407,16 +413,17 @@ class _ChatHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFE8EDF4))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Icon(Icons.more_horiz, color: ColorsManager.textFieldFocusedColor),
           Spacer(),
-          Text('Chat with us!', style: TextStyle(fontWeight: FontWeight.w600)),
+          Text(l10n.t('chat_with_us'), style: const TextStyle(fontWeight: FontWeight.w600)),
           Spacer(),
           Icon(Icons.remove, color: ColorsManager.textFieldFocusedColor),
           SizedBox(width: 6),
@@ -434,6 +441,7 @@ class _ChatWelcome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -441,7 +449,7 @@ class _ChatWelcome extends StatelessWidget {
           width: 300,
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
+            color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF1E1E1E) : const Color(0xFFF8FAFC),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
@@ -451,7 +459,7 @@ class _ChatWelcome extends StatelessWidget {
                 width: 58,
                 height: 58,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEBF8F5),
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(29),
                 ),
                 child: const Icon(
@@ -461,11 +469,11 @@ class _ChatWelcome extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'I am here to help you with skin condition assessment and guidance. Please describe your symptoms or upload a clear image of the affected area.',
+              Text(
+                l10n.t('chat_welcome'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: ColorsManager.textFieldFocusedColor,
+                  color: Theme.of(context).textTheme.bodyMedium?.color ?? ColorsManager.textFieldFocusedColor,
                   height: 1.5,
                 ),
               ),
@@ -478,7 +486,7 @@ class _ChatWelcome extends StatelessWidget {
                     backgroundColor: ColorsManager.greenColor,
                     foregroundColor: Colors.white,
                   ),
-                  child: const Text('Start chat'),
+                  child: Text(l10n.t('start.chat')),
                 ),
               ),
             ],
@@ -494,27 +502,28 @@ class _AgentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFE8EDF4))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
       ),
-      child: const Row(
+      child: Row(
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: Color(0xFFEBF8F5),
+            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
             child: Icon(Icons.support_agent, color: ColorsManager.greenColor),
           ),
           SizedBox(width: 10),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Skinly', style: TextStyle(fontWeight: FontWeight.w700)),
+              Text('Skinly', style: const TextStyle(fontWeight: FontWeight.w700)),
               Text(
-                'Support Agent',
-                style: TextStyle(color: ColorsManager.textFieldFocusedColor),
+                l10n.t('support_agent'),
+                style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color ?? ColorsManager.textFieldFocusedColor),
               ),
             ],
           ),
@@ -533,7 +542,7 @@ class _MessageBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final align = message.isBot ? Alignment.centerLeft : Alignment.centerRight;
     final bubbleColor = message.isBot
-        ? const Color(0xFFF2F5FA)
+        ? Theme.of(context).brightness == Brightness.dark ? const Color(0xFF2A2A2A) : const Color(0xFFF2F5FA)
         : ColorsManager.greenColor;
     final textColor = message.isBot ? ColorsManager.grayColor : Colors.white;
 
@@ -583,16 +592,39 @@ class _MessageBubble extends StatelessWidget {
                   message.text,
                   style: TextStyle(color: textColor, height: 1.35),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  message.timeLabel,
-                  style: TextStyle(
-                    color: message.isBot
-                        ? ColorsManager.textFieldFocusedColor
-                        : const Color(0xE8FFFFFF),
-                    fontSize: 11,
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (message.isBot) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: message.source == 'fallback' ? const Color(0xFFFFE5D0) : const Color(0xFFDFF7EC),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            message.source == 'fallback' ? 'Fallback' : (message.source == 'system' ? 'System' : 'Real'),
+                            style: TextStyle(
+                              color: message.source == 'fallback' ? const Color(0xFF8A4B00) : const Color(0xFF0F5F2E),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Text(
+                        message.timeLabel,
+                        style: TextStyle(
+                          color: message.isBot
+                              ? ColorsManager.textFieldFocusedColor
+                              : const Color(0xE8FFFFFF),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
               ],
             ),
           ),
@@ -608,6 +640,7 @@ class _ChatMessage {
   final String timeLabel;
   final String? attachmentName;
   final String? attachmentType;
+  final String source;
 
   const _ChatMessage({
     required this.text,
@@ -615,6 +648,7 @@ class _ChatMessage {
     required this.timeLabel,
     this.attachmentName,
     this.attachmentType,
+    this.source = 'unknown',
   });
 }
 
@@ -640,31 +674,37 @@ class _AttachmentPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (attachment == null) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 26),
         decoration: BoxDecoration(
-          color: const Color(0xFFD2F1ED),
+          color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF222222) : const Color(0xFFD2F1ED),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF9EDDD4)),
+          border: Border.all(color: Theme.of(context).dividerColor),
         ),
-        child: const Column(
+        child: Column(
           children: [
-            Icon(
+            const Icon(
               Icons.cloud_upload_outlined,
               size: 42,
               color: ColorsManager.greenColor,
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
-              'Upload a photo, file, or scan',
-              style: TextStyle(fontWeight: FontWeight.w600),
+              l10n.t('upload_photo_file_scan'),
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.bodyMedium?.color,
+              ),
             ),
-            SizedBox(height: 4),
+            const SizedBox(height: 4),
             Text(
-              'Photos, PDFs, and images are supported',
-              style: TextStyle(color: ColorsManager.textFieldFocusedColor),
+              l10n.t('photos_pdf_supported'),
+              style: TextStyle(
+                color: Theme.of(context).textTheme.bodySmall?.color ?? ColorsManager.textFieldFocusedColor,
+              ),
             ),
           ],
         ),
@@ -675,9 +715,9 @@ class _AttachmentPreview extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF1E1E1E) : const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE8EDF4)),
+        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Row(
         children: [
@@ -685,7 +725,7 @@ class _AttachmentPreview extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: const Color(0xFFEBF8F5),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
@@ -709,10 +749,10 @@ class _AttachmentPreview extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   attachment!.isImage
-                      ? 'Image ready to send'
-                      : 'File ready to send',
-                  style: const TextStyle(
-                    color: ColorsManager.textFieldFocusedColor,
+                      ? l10n.t('image_ready_send')
+                      : l10n.t('file_ready_send'),
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodySmall?.color ?? ColorsManager.textFieldFocusedColor,
                   ),
                 ),
               ],

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skinly_project/core/resources/AssetsManager.dart';
 import 'package:skinly_project/core/resources/ColorsManager.dart';
-import 'package:skinly_project/core/resources/StringsManager.dart';
 import 'package:skinly_project/model/onboarding_model.dart';
 import '../../core/resources/RoutesManager.dart';
+import '../../l10n/app_localizations.dart';
 import '../widget/onboarding_widget.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -20,14 +20,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final List<Onboarding> onboards = [
-      Onboarding(title: StringsManager.title1, image: AssetsManager.screen1),
-      Onboarding(title: StringsManager.title2, image: AssetsManager.screen2),
-      Onboarding(title: StringsManager.title3, image: AssetsManager.screen3),
+      Onboarding(title: l10n.t('onboarding.title1'), image: AssetsManager.screen1),
+      Onboarding(title: l10n.t('onboarding.title2'), image: AssetsManager.screen2),
+      Onboarding(title: l10n.t('onboarding.title3'), image: AssetsManager.screen3),
     ];
 
     return Scaffold(
-      backgroundColor: ColorsManager.whiteColor,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Stack(
           children: [
@@ -59,9 +60,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   );
                 },
                 child: Text(
-                  "Skip",
+                  l10n.t('skip'),
                   style: TextStyle(
-                    color: ColorsManager.greenColor,
+                    color: Theme.of(context).colorScheme.primary,
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w600,
                   ),
@@ -83,7 +84,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     width: currentPageIndex == index ? 20.w : 8.w,
                     height: 8.h,
                     decoration: BoxDecoration(
-                      color: ColorsManager.greenColor,
+                      color: Theme.of(context).colorScheme.primary,
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
@@ -112,11 +113,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   width: 60.w,
                   height: 60.w,
                   decoration: BoxDecoration(
-                    color: Colors.teal,
+                    color: Theme.of(context).colorScheme.primary,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: ColorsManager.darkcolor,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.black54
+                            : ColorsManager.darkcolor,
                         blurRadius: 6,
                         offset: Offset(0, 3),
                       ),

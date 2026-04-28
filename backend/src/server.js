@@ -9,10 +9,20 @@ import chatbotRoutes from './routes/chatbotRoutes.js';
 const app = express();
 
 app.use(cors());
-app.use(express.json());
+// Increase body size limits to support image uploads (base64) from the app
+app.use(express.json({ limit: '20mb' }));
+app.use(express.urlencoded({ limit: '20mb', extended: true }));
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'skinly-backend' });
+});
+
+// Admin info: returns detected AI provider and masked API key for quick checks
+app.get('/api/admin/ai-info', (_req, res) => {
+  const provider = config.aiProvider || 'google';
+  const key = config.aiApiKey || config.geminiApiKey || '';
+  const masked = key ? `${key.slice(0,6)}...${key.slice(-6)}` : '';
+  res.json({ provider, keyMask: masked, model: config.aiModel });
 });
 
 app.use('/api/auth', authRoutes);

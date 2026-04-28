@@ -10,6 +10,7 @@ class OnboardindWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: EdgeInsets.only(top: 27.h),
       child: Stack(
@@ -27,8 +28,8 @@ class OnboardindWidget extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  ColorsManager.white.withValues(alpha: 1.0),
-                  ColorsManager.white.withValues(alpha: 0.0),
+                  isDark ? const Color(0xFF121212) : ColorsManager.white.withValues(alpha: 1.0),
+                  isDark ? const Color(0x00121212) : ColorsManager.white.withValues(alpha: 0.0),
                 ],
               ),
             ),
@@ -44,7 +45,7 @@ class OnboardindWidget extends StatelessWidget {
                 Text(
                   onboard.title,
                   style: TextStyle(
-                    color: ColorsManager.darkcolor,
+                    color: isDark ? ColorsManager.whiteColor : ColorsManager.darkcolor,
                     fontSize: 20.sp,
                     fontWeight: FontWeight.bold,
                   ),

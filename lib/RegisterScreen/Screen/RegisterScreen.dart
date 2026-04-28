@@ -5,6 +5,7 @@ import '../../core/resources/AssetsManager.dart';
 import '../../core/resources/ColorsManager.dart';
 import '../../core/resources/RoutesManager.dart';
 import '../../core/reusable_componets/CustomTextField.dart';
+import '../../l10n/app_localizations.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -71,8 +72,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Something went wrong. Please try again.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).t('something_went_wrong')),
         ),
       );
     } finally {
@@ -82,25 +83,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new,
-            color: Colors.black87,
+            color: ColorsManager.grayColor,
             size: 20,
           ),
           onPressed: _goBack,
         ),
         centerTitle: true,
-        title: const Text(
-          'Register',
+        title: Text(
+          l10n.t('register'),
           style: TextStyle(
-            color: Colors.black87,
+            color: Theme.of(context).textTheme.titleLarge?.color ?? Colors.black87,
             fontSize: 22,
             fontWeight: FontWeight.w600,
           ),
@@ -115,12 +117,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
               children: [
                 const SizedBox(height: 28),
                 CustomField(
-                  hint: 'Enter your name',
+                  hint: l10n.t('enter_name'),
                   keyboard: TextInputType.name,
                   controller: nameController,
                   validation: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Name cannot be empty';
+                      return l10n.t('name_empty');
                     }
                     return null;
                   },
@@ -128,15 +130,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
                 CustomField(
-                  hint: 'Enter your email',
+                  hint: l10n.t('enter_email'),
                   keyboard: TextInputType.emailAddress,
                   controller: emailController,
                   validation: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Email cannot be empty';
+                      return l10n.t('email_empty');
                     }
                     if (!_isValidEmail(value.trim())) {
-                      return 'Enter a valid email';
+                      return l10n.t('valid_email');
                     }
                     return null;
                   },
@@ -144,16 +146,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
                 CustomField(
-                  hint: 'Enter your password',
+                  hint: l10n.t('enter_password'),
                   keyboard: TextInputType.visiblePassword,
                   controller: passwordController,
                   isPassword: true,
                   validation: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Password cannot be empty';
+                      return l10n.t('password_empty');
                     }
                     if (value.length < 6) {
-                      return 'Password must be at least 6 characters';
+                      return l10n.t('password_length');
                     }
                     return null;
                   },
@@ -161,16 +163,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
                 CustomField(
-                  hint: 'Confirm your password',
+                  hint: l10n.t('confirm_password'),
                   keyboard: TextInputType.visiblePassword,
                   controller: confirmPasswordController,
                   isPassword: true,
                   validation: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Confirm password cannot be empty';
+                      return l10n.t('confirm_password_empty');
                     }
                     if (value != passwordController.text) {
-                      return 'Passwords do not match';
+                      return l10n.t('passwords_no_match');
                     }
                     return null;
                   },
@@ -197,9 +199,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                           ),
                         )
-                      : const Text(
-                          'Create Account',
-                          style: TextStyle(
+                      : Text(
+                          l10n.t('create_account'),
+                          style: const TextStyle(
                             fontSize: 16,
                             color: ColorsManager.whiteColor,
                           ),
@@ -210,19 +212,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Already have an account? ',
+                      l10n.t('already_have_account'),
                       style: TextStyle(
                         fontSize: 14,
-                        color: Colors.grey.shade600,
+                        color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.grey.shade600,
                       ),
                     ),
                     GestureDetector(
                       onTap: () {
                         Navigator.pushNamed(context, RoutesManager.LoginScreen);
                       },
-                      child: const Text(
-                        'Login',
-                        style: TextStyle(
+                      child: Text(
+                        l10n.t('login'),
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: Color(0xFF2A9D8F),

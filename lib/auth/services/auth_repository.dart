@@ -80,6 +80,20 @@ class AuthRepository {
     return _parseResponse(response);
   }
 
+  Future<Map<String, dynamic>> _delete(String path, {String? token}) async {
+    final response = await _safeRequest(
+      () => http.delete(
+        _uri(path),
+        headers: {
+          'Content-Type': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        },
+      ),
+    );
+
+    return _parseResponse(response);
+  }
+
   Map<String, dynamic> _parseResponse(http.Response response) {
     Map<String, dynamic> decoded = <String, dynamic>{};
     if (response.body.isNotEmpty) {
@@ -139,6 +153,42 @@ class AuthRepository {
     return UserDM.currentUser!;
   }
 
+  Future<String> requestPasswordReset({required String email}) async {
+    final data = await _post(
+      '/api/auth/forgot-password',
+      body: {'email': email.trim()},
+    );
+
+    return data['demoCode']?.toString() ?? '';
+  }
+
+  Future<void> verifyResetCode({
+    required String email,
+    required String code,
+  }) async {
+    await _post(
+      '/api/auth/verify-reset-code',
+      body: {'email': email.trim(), 'code': code.trim()},
+    );
+  }
+
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+    required String confirmPassword,
+  }) async {
+    await _post(
+      '/api/auth/reset-password',
+      body: {
+        'email': email.trim(),
+        'code': code.trim(),
+        'password': password,
+        'confirmPassword': confirmPassword,
+      },
+    );
+  }
+
   Future<UserDM> register({
     required String name,
     required String email,
@@ -191,6 +241,15 @@ class AuthRepository {
   }
 
   Future<void> logout() async {
+    await _clearSession();
+  }
+
+  Future<void> deleteAccount() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString(_tokenKey);
+    if (token == null || token.isEmpty) throw AuthException('Not authenticated');
+
+    await _delete('/api/auth/delete-account', token: token);
     await _clearSession();
   }
 }

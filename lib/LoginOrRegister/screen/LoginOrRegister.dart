@@ -4,14 +4,16 @@ import 'package:skinly_project/core/resources/ColorsManager.dart';
 
 import '../../core/resources/AssetsManager.dart';
 import '../../core/resources/RoutesManager.dart';
+import '../../l10n/app_localizations.dart';
 
 class LoginOrRegister extends StatelessWidget {
   const LoginOrRegister({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -21,24 +23,24 @@ class LoginOrRegister extends StatelessWidget {
               children: [
                 Image.asset(AssetsManager.logo, height: 293.h),
 
-                const Text(
-                  "Let's get started!",
+                Text(
+                  l10n.t('lets_get_started'),
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF333333),
+                    color: Theme.of(context).textTheme.bodyLarge?.color ?? const Color(0xFF333333),
                   ),
                 ),
 
                 const SizedBox(height: 10),
 
                 // ── Description ────────────────────────
-                const Text(
-                  "Login to enjoy the features we've provided,\nand stay healthy!",
+                Text(
+                  l10n.t('login_desc'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 15,
-                    color: Color(0xFF777777),
+                    color: Theme.of(context).textTheme.bodyMedium?.color ?? const Color(0xFF777777),
                     height: 1.5,
                   ),
                 ),
@@ -57,9 +59,9 @@ class LoginOrRegister extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text(
-                    'Login',
-                    style: TextStyle(
+                    child: Text(
+                    l10n.t('login'),
+                    style: const TextStyle(
                       fontSize: 16,
                       color: ColorsManager.whiteColor,
                     ),
@@ -83,9 +85,9 @@ class LoginOrRegister extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text(
-                    'Sign Up',
-                    style: TextStyle(
+                  child: Text(
+                    l10n.t('sign_up'),
+                    style: const TextStyle(
                       fontSize: 16,
                       color: ColorsManager.greenColor,
                     ),
